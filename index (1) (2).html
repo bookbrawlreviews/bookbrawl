@@ -1,0 +1,831 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Book Brawl — Library Template</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    /* -------------------
+       Book Brawl — Single-file template
+       Add more books to the `books` array in the script section.
+       ------------------- */
+
+    :root{
+      --bg-1: #0f172a;
+      --bg-2: #0b1220;
+      --panel: rgba(255,255,255,0.04);
+      --muted: rgba(255,255,255,0.65);
+      --accent: #7c3aed;
+      --glass: rgba(255,255,255,0.03);
+      --card-shadow: 0 10px 30px rgba(2,6,23,0.6);
+      --radius: 14px;
+      --max-width: 1200px;
+    }
+
+    html,body{height:100%;}
+    body{
+      margin:0;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      background: radial-gradient(1000px 600px at 10% 10%, rgba(124,58,237,0.12), transparent),
+                  linear-gradient(180deg,var(--bg-1),var(--bg-2));
+      color: #e6eef8;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:40px 24px;
+      box-sizing:border-box;
+    }
+
+    .app{
+      max-width:var(--max-width);
+      margin:0 auto;
+      display:grid;
+      grid-template-columns:340px 1fr;
+      gap:28px;
+      align-items:start;
+    }
+
+    /* Sidebar */
+    .sidebar{
+      position:sticky;
+      top:40px;
+      height:calc(100vh - 80px);
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:var(--radius);
+      padding:18px;
+      box-shadow:var(--card-shadow);
+      overflow:auto;
+      border:1px solid rgba(255,255,255,0.03);
+    }
+
+    .brand{
+      display:flex;gap:12px;align-items:center;margin-bottom:12px
+    }
+    .logo {
+  width:48px;
+  height:48px;
+  border-radius:10px;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 6px 18px rgba(8,10,20,0.6);
+  background:transparent;
+}
+
+.logo img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+
+    .brand h1{font-size:16px;margin:0}
+    .brand p{margin:0;font-size:12px;color:var(--muted)}
+
+    .search-wrap{display:flex;gap:8px;align-items:center;margin:12px 0}
+    .search{flex:1;padding:10px 12px;border-radius:10px;background:var(--glass);border:1px solid rgba(255,255,255,0.03);color:inherit}
+    .btn-clear{background:transparent;border:0;color:var(--muted);cursor:pointer}
+
+    .book-list{margin-top:8px}
+    .book-item{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:8px;cursor:pointer;transition:background .18s, transform .12s}
+    .book-item:hover{background:rgba(255,255,255,0.02);transform:translateX(4px)}
+    .book-thumb{width:48px;height:64px;border-radius:6px;flex-shrink:0;background:linear-gradient(180deg,rgba(255,255,255,0.06), rgba(255,255,255,0.02));display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden}
+    .book-thumb img{width:100%;height:100%;object-fit:cover;border-radius:6px;display:block}
+    .book-meta{font-size:13px}
+    .book-meta h3{margin:0;font-size:14px}
+    .book-meta p{margin:3px 0 0;color:var(--muted);font-size:12px}
+
+    /* Main content */
+    .content{
+      min-height:60vh;
+      padding:18px;
+      border-radius:var(--radius);
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      box-shadow:var(--card-shadow);
+      border:1px solid rgba(255,255,255,0.03);
+      overflow:hidden;
+    }
+
+    .page-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .page-title h2{margin:0}
+    .page-title p{margin:0;color:var(--muted)}
+
+    .books-grid{display:grid;grid-template-columns:1fr;gap:18px}
+
+    .book-card{
+      display:flex;gap:18px;align-items:flex-start;padding:18px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.01));transform-origin:center left;transition:transform .45s cubic-bezier(.2,.9,.2,1), box-shadow .25s;
+      border:1px solid rgba(255,255,255,0.02);
+    }
+
+    .book-card.in-view{transform:translateY(-8px) scale(1.02);box-shadow:0 30px 60px rgba(2,6,23,0.6)}
+
+    .cover{width:140px;height:190px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;background:linear-gradient(180deg,var(--accent), #60a5fa);color:white;overflow:hidden}
+    .cover img{width:100%;height:100%;object-fit:cover;display:block;border-radius:8px}
+
+    .book-body{flex:1}
+    .book-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+    .book-head h3{margin:0;font-size:20px}
+    .book-head .meta{color:var(--muted);font-size:13px}
+
+    .desc{margin:10px 0;color:rgba(230,238,248,0.9);line-height:1.45}
+    
+    .chapters{margin-top:12px;background:rgba(255,255,255,0.02);padding:10px;border-radius:10px}
+    .chapter{padding:8px;border-radius:8px;margin-bottom:8px;background:transparent;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+    .chapter h4{margin:0;font-size:14px}
+   .chapter p {
+  transition: max-height 0.25s ease, opacity 0.25s ease;
+  overflow: hidden;
+}
+
+.chapter:not(.expanded) p {
+  max-height: 0;
+  opacity: 0;
+  margin: 0;
+}
+
+.chapter.expanded p {
+  max-height: 200px; /* adjust as needed */
+  opacity: 1;
+}
+
+
+    .chapter-toggle{background:transparent;border:0;color:var(--muted);cursor:pointer}
+
+    /* Small helpers */
+    .tag{padding:6px 10px;border-radius:999px;background:linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));font-size:12px;border:1px solid rgba(255,255,255,0.03)}
+
+    /* Responsive */
+    @media (max-width:980px){
+      .app{grid-template-columns:1fr;}
+      .sidebar{position:relative;height:auto;order:2}
+      .content{order:1}
+    }
+
+    /* Custom scrollbar for aesthetic */
+    .sidebar::-webkit-scrollbar, .content::-webkit-scrollbar{width:10px}
+    .sidebar::-webkit-scrollbar-thumb{background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));border-radius:10px}
+
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="Books sidebar">
+      <div class="brand">
+  <div class="logo">
+    <img src="https://i.postimg.cc/ZY3FRk6X/book-brawl-logo-png.png
+" alt="Book Brawl logo">
+  </div>
+  <div>
+    <h1>Book Brawl</h1>
+    <p>Curate hundreds of titles • neat chapter previews</p>
+  </div>
+</div>
+
+
+      <div class="search-wrap">
+        <input class="search" id="search" placeholder="Search books or authors..." aria-label="Search books">
+        <button class="btn-clear" id="clear" title="Clear">✕</button>
+      </div>
+
+      <div class="book-list" id="bookList" role="list">
+        <!-- populated by JS -->
+      </div>
+
+      <div style="margin-top:12px;color:var(--muted);font-size:13px">Tip: click a book to scroll to its detail card.</div>
+    </aside>
+
+    <main class="content">
+      <div class="page-title">
+        <div>
+          <h2>Featured Library</h2>
+          <p>Scroll to see the interactive pop-in animation and chapter breakdowns.</p>
+        </div>
+        <div class="tag" id="countTag">0 books</div>
+      </div>
+      
+      <button id="toggleChapters" style="margin-bottom:12px;">Hide All Chapter Lists</button>
+
+      <div class="books-grid" id="booksGrid">
+        <!-- populated by JS -->
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // --------------------
+    // Sample data. Add as many books as you like.
+    // Each book can have an array of chapters with a short sub-description.
+    // --------------------
+    const books = [
+  {
+    id: 'bb-01',
+    title: 'Surrounded By Idiots',
+    author: 'Thomas Erikson',
+    year: '2014 (English edition 2019)',
+    blurb: 'Thomas Erikson divides human behavior into four colors — Red, Yellow, Green, and Blue — each representing a personality type. Through lively examples, he reveals how to recognize these types in everyday life, adapt communication to match each person’s style, and prevent conflict in relationships and workplaces. It’s a practical manual for understanding people and managing emotions in social or professional settings.',
+    coverText: 'https://m.media-amazon.com/images/I/61tJjRIfbUL.jpg',
+    chapters: [{ title: 'Chapter 1: The World Is Full of Idiots', desc: 'Erikson introduces his central idea — that misunderstandings stem from personality differences, not actual stupidity. He shares personal stories that led him to develop his color-coded model.' },
+      { title: 'Chapter 2: Communication — The Foundation of Understanding', desc: 'Explains how perception shapes communication. Misinterpretations often arise when people expect others to think like them.' },
+      { title: 'Chapter 3: The Red Personality — The Dominant Controller', desc: 'Reds are decisive, competitive, and goal-oriented. Erikson illustrates their strengths in leadership and their tendency toward impatience and bluntness.' },
+      { title: 'Chapter 4: The Yellow Personality — The Social Optimist', desc: 'Yellows are outgoing and enthusiastic but easily distracted. Erikson describes how their charm can inspire others yet frustrate more structured types.' },
+      { title: 'Chapter 5: The Green Personality — The Peacekeeper', desc: 'Greens are calm, loyal, and empathetic. They dislike change and confrontation but provide stability and balance in teams.' },
+      { title: 'Chapter 6: The Blue Personality — The Analytical Perfectionist', desc: 'Blues value precision and logic. They thrive on facts and order but can appear cold or overly critical.' },
+      { title: 'Chapter 7: Mixing Colors — How Personalities Interact', desc: 'Erikson discusses what happens when different types communicate, including common clashes and ways to find harmony.' },
+      { title: 'Chapter 8: Reading People Quickly', desc: 'Practical techniques to identify someone’s dominant color based on speech, tone, and body language.' },
+      { title: 'Chapter 9: Adapting Your Style', desc: 'Guidance on flexing your communication style to match others, increasing cooperation and reducing conflict.' },
+      { title: 'Chapter 10: Using Colors in the Workplace', desc: 'Real-life examples of applying the model in management, sales, and teamwork.' },
+      { title: 'Chapter 11: In Relationships and Family Life', desc: 'How understanding color types can prevent arguments, strengthen empathy, and improve connection.' },
+      { title: 'Chapter 12: When Communication Fails', desc: 'Why emotional triggers override logic and how to recover from communication breakdowns.' },
+      { title: 'Chapter 13: Self-Reflection and Growth', desc: 'Encourages readers to recognize their own color tendencies and develop balance and self-awareness.' }
+    ]
+  },
+  {
+    id: 'bb-02',
+    title: 'The Power of Habit',
+    author: 'Charles Duhigg',
+    year: 2012,
+    blurb: 'Charles Duhigg explores the neurological loop of cue–routine–reward that governs habit formation. Drawing from neuroscience, corporate strategy, and real-world stories, he shows how habits can be reshaped through awareness and intentional change. The book connects personal behavior with organizational transformation, revealing why habits matter more than motivation when shaping success.',
+    coverText: 'https://m.media-amazon.com/images/I/71wm29Etl4L.jpg',
+    chapters: [{ title: 'Prologue: The Habit Loop', desc: 'Duhigg introduces the cue–routine–reward model through a case study of a woman who transformed her life by changing one keystone habit.' },
+      { title: 'Chapter 1: The Habit Loop – How Habits Work', desc: 'Explains the neuroscience behind habit formation and how the basal ganglia stores routines to conserve mental energy.' },
+      { title: 'Chapter 2: The Craving Brain', desc: 'Demonstrates how cravings power habits using the example of toothpaste marketing and neurological experiments.' },
+      { title: 'Chapter 3: The Golden Rule of Habit Change', desc: 'Outlines how to keep the same cue and reward but change the routine — a process applied in Alcoholics Anonymous and sports training.' },
+      { title: 'Chapter 4: Keystone Habits, or The Ballad of Paul O’Neill', desc: 'Reveals how focusing on one keystone habit can trigger widespread improvement across an organization.' },
+      { title: 'Chapter 5: Starbucks and the Habit of Success', desc: 'Shows how willpower can be built into routines using Starbucks’ employee training as an example.' },
+      { title: 'Chapter 6: The Power of a Crisis', desc: 'Explains how leaders use crises to reshape organizational habits and culture.' },
+      { title: 'Chapter 7: How Target Knows What You Want', desc: 'Examines how companies analyze consumer habits to predict behavior and influence purchasing.' },
+      { title: 'Chapter 8: Saddleback Church and the Montgomery Bus Boycott', desc: 'Demonstrates how social movements grow when habits align with community values.' },
+      { title: 'Chapter 9: The Neurology of Free Will', desc: 'Explores moral responsibility in the context of habit, through cases of addiction and brain injury.' },
+      { title: 'Afterword: The Real Power of Habits', desc: 'Encourages readers to apply the habit loop model for personal transformation and organizational success.' }
+    ]
+  },
+  {
+    id: 'bb-03',
+    title: 'Rich Dad Poor Dad',
+    author: 'Robert T. Kiyosaki & Sharon Lechter',
+    year: 1997,
+    blurb: 'Robert Kiyosaki contrasts the financial mindsets of his two “dads” — one rich, one poor — to teach the importance of financial literacy and independence. Through clear lessons on assets versus liabilities, the power of investing, and escaping the “rat race,” the book encourages readers to make money work for them instead of working for money.',
+    coverText: 'https://m.media-amazon.com/images/I/61M1eEsuSML._UF1000,1000_QL80_.jpg',
+    chapters: [
+      { title: 'Introduction: Rich Dad, Poor Dad', desc: 'Kiyosaki introduces the two father figures whose contrasting attitudes toward money shape his philosophy on wealth.' },
+      { title: 'Chapter 1: The Rich Don’t Work for Money', desc: 'Shows how the wealthy focus on creating assets, while the poor and middle class work for income.' },
+      { title: 'Chapter 2: Why Teach Financial Literacy?', desc: 'Defines assets and liabilities, urging readers to acquire knowledge about how money really works.' },
+      { title: 'Chapter 3: Mind Your Own Business', desc: 'Encourages focusing on building assets and entrepreneurial ventures rather than relying on employment.' },
+      { title: 'Chapter 4: The History of Taxes and the Power of Corporations', desc: 'Explains how the wealthy use corporations as tools to protect and grow wealth.' },
+      { title: 'Chapter 5: The Rich Invent Money', desc: 'Teaches creative financial thinking, risk-taking, and recognizing opportunities that others overlook.' },
+      { title: 'Chapter 6: Work to Learn—Don’t Work for Money', desc: 'Advocates acquiring skills and experiences that build financial intelligence, not just higher pay.' },
+      { title: 'Chapter 7: Overcoming Obstacles', desc: 'Addresses fear, cynicism, laziness, bad habits, and arrogance as barriers to wealth.' },
+      { title: 'Chapter 8: Getting Started', desc: 'Outlines actionable steps to begin building assets and developing a financial plan.' },
+      { title: 'Chapter 9: Still Want More? Here Are Some To-Do’s', desc: 'Concludes with practical principles to sustain lifelong financial education and independence.' }
+    ]
+  },
+  {
+    id: 'bb-04',
+    title: 'The ONE Thing',
+    author: 'Gary Keller & Jay Papasan',
+    year: 2013,
+    blurb: 'A productivity classic centered on the idea of focusing on one priority that makes everything else easier or unnecessary. Keller and Papasan draw from research on focus, willpower, and time management to show how narrowing your effort maximizes results. Readers learn to cut through clutter, beat overwhelm, and build lasting success through simplicity.',
+    coverText: 'https://m.media-amazon.com/images/I/61aPPAPRiwL.jpg',
+    chapters: [
+      { title: 'Chapter 1: The One Thing', desc: 'Introduces the core idea: extraordinary success comes from focusing on the one most important thing at any given time.' },
+      { title: 'Chapter 2: The Domino Effect', desc: 'Explains how small, focused actions can trigger larger results — the power of momentum in productivity.' },
+      { title: 'Chapter 3: Success Leaves Clues', desc: 'Examines how highly successful people simplify their priorities to achieve exponential results.' },
+      { title: 'Chapter 4: Everything Matters Equally', desc: 'Debunks the myth of multitasking and the “to-do list” mentality by introducing the 80/20 principle.' },
+      { title: 'Chapter 5: Multitasking', desc: 'Shows how dividing attention reduces efficiency and performance.' },
+      { title: 'Chapter 6: A Disciplined Life', desc: 'Reframes discipline as the habit of focus — not constant effort but consistent practice.' },
+      { title: 'Chapter 7: Willpower Is Always on Will-Call', desc: 'Explains the science of limited willpower and how to align high-focus tasks with high-energy times.' },
+      { title: 'Chapter 8: A Balanced Life', desc: 'Challenges the concept of balance, suggesting instead an intentional imbalance toward what matters most.' },
+      { title: 'Chapter 9: Big Is Bad', desc: 'Encourages thinking big to expand possibilities, but narrowing focus to act effectively.' },
+      { title: 'Chapter 10: The Focusing Question', desc: 'Teaches the question that drives the book: “What’s the ONE Thing I can do such that by doing it everything else will be easier or unnecessary?”' },
+      { title: 'Chapter 11: The Path to Great Answers', desc: 'Shows how great questions lead to great results by clarifying priorities.' },
+      { title: 'Chapter 12: Live with Purpose', desc: 'Connects daily action to long-term meaning and fulfillment.' },
+      { title: 'Chapter 13: Live by Priority', desc: 'Details how to structure goals and habits around the most important objective.' },
+      { title: 'Chapter 14: Live for Productivity', desc: 'Brings together purpose, priority, and productivity into a unified system for success.' },
+      { title: 'Chapter 15: Putting the ONE Thing to Work', desc: 'Practical steps to apply the principle to personal life, business, and relationships.' }
+    ]
+  },
+  {
+    id: 'bb-05',
+    title: 'The Story of The Human Body',
+    author: 'Daniel E. Lieberman',
+    year: 2013,
+    blurb: 'Harvard evolutionary biologist Daniel Lieberman traces how evolution shaped the human body and how modern lifestyles now challenge it. From bipedalism and brain expansion to diet and disease, he explains how mismatches between ancient adaptations and modern environments fuel today’s health epidemics. A fascinating blend of biology, anthropology, and public health insight.',
+    coverText: 'https://m.media-amazon.com/images/I/81RFUa5vwML._UF1000,1000_QL80_.jpg',
+    chapters: [
+      { title: 'Introduction: An Evolutionary Perspective on Health', desc: 'Lieberman introduces the concept of mismatch diseases — illnesses arising when evolved traits meet modern conditions.' },
+      { title: 'Chapter 1: How Humans Evolved', desc: 'Outlines the evolutionary lineage from early primates to Homo sapiens, focusing on adaptations like bipedalism and tool use.' },
+      { title: 'Chapter 2: Heads and Bodies', desc: 'Explains how evolutionary pressures shaped the human skeleton, particularly skulls and spines.' },
+      { title: 'Chapter 3: The Evolution of Running', desc: 'Discusses endurance running as a key adaptation for survival and its modern health implications.' },
+      { title: 'Chapter 4: Energy and Fat', desc: 'Explores how humans evolved to store fat efficiently and how this adaptation now contributes to obesity.' },
+      { title: 'Chapter 5: The Agricultural Revolution', desc: 'Examines how farming transformed diet, activity levels, and disease patterns.' },
+      { title: 'Chapter 6: The Industrial Revolution and the Sedentary Body', desc: 'Analyzes how mechanization and comfort reshaped physical activity and posture.' },
+      { title: 'Chapter 7: The Mismatch Diseases', desc: 'Connects chronic illnesses like diabetes and heart disease to evolutionary mismatches.' },
+      { title: 'Chapter 8: Evolutionary Medicine', desc: 'Shows how medical science can benefit from understanding evolutionary origins of disease.' },
+      { title: 'Chapter 9: The Future of the Human Body', desc: 'Speculates how technology, diet, and environment may continue to shape human evolution.' },
+      { title: 'Conclusion: Building a Better Match', desc: 'Encourages aligning modern behavior with our evolutionary biology to promote health and longevity.' }
+    ]
+  },
+  {
+    id: 'bb-06',
+    title: 'Evolutionary Psychology',
+    author: 'David M. Buss',
+    year: 1994,
+    blurb: 'David Buss presents an authoritative introduction to the field that examines human thought and behavior through the lens of evolution. The book explores mate selection, cooperation, jealousy, parental investment, and aggression, showing how natural selection shapes psychological mechanisms. It’s an essential read for understanding the deep biological roots of modern human motives.',
+    coverText: 'https://m.media-amazon.com/images/I/61rZlVixMxL._UF1000,1000_QL80_.jpg',
+    chapters: [
+      { title: 'Chapter 1: The Scientific Foundations of Evolutionary Psychology', desc: 'Introduces the principles of evolution by natural selection and how they apply to understanding the human mind.' },
+      { title: 'Chapter 2: The New Science of the Mind', desc: 'Explains how psychological mechanisms evolved to solve recurring adaptive problems faced by ancestors.' },
+      { title: 'Chapter 3: Problems of Survival', desc: 'Examines evolutionary pressures related to food acquisition, predator avoidance, and environmental adaptation.' },
+      { title: 'Chapter 4: Mating Strategies', desc: 'Discusses sex differences in mate preferences, attraction, and courtship behavior based on evolutionary theory.' },
+      { title: 'Chapter 5: Parenting and Kinship', desc: 'Explores parental investment, family cooperation, and the evolutionary logic of kin selection.' },
+      { title: 'Chapter 6: Cooperation and Conflict Among Nonrelatives', desc: 'Analyzes how altruism, reciprocity, and competition evolved among unrelated individuals.' },
+      { title: 'Chapter 7: Aggression and Warfare', desc: 'Describes how aggression evolved as a strategy for resource competition, status, and mating.' },
+      { title: 'Chapter 8: Sexual Conflict', desc: 'Explores how differing reproductive interests between men and women create evolutionary tensions.' },
+      { title: 'Chapter 9: Status, Prestige, and Social Dominance', desc: 'Details how hierarchies form and the adaptive value of reputation and influence.' },
+      { title: 'Chapter 10: Evolution and Emotion', desc: 'Explains how emotions act as adaptive signals to guide survival and reproduction.' },
+      { title: 'Chapter 11: Cognitive Mechanisms of Learning and Culture', desc: 'Shows how learning biases and cultural transmission are shaped by evolutionary history.' },
+      { title: 'Chapter 12: Evolutionary Psychology in Modern Life', desc: 'Applies evolutionary theory to contemporary issues like jealousy, cooperation, and morality.' }
+    ]
+  },
+  {
+    id: 'bb-07',
+    title: 'Ego is The Enemy',
+    author: 'Ryan Holiday',
+    year: 2016,
+    blurb: 'Ryan Holiday argues that ego — the desire for recognition and superiority — is the greatest obstacle to success and fulfillment. Drawing from stoic philosophy and real-life examples of leaders, artists, and entrepreneurs, he shows how humility, discipline, and purpose can replace arrogance and entitlement. It’s a guide to mastering yourself before attempting to master your craft.',
+    coverText: 'https://m.media-amazon.com/images/I/71z70m5r7OL.jpg',
+    chapters: [
+      { title: 'Introduction: The Ego Problem', desc: 'Defines ego as an unhealthy belief in one’s own importance and introduces the three stages of life where ego appears — aspiration, success, and failure.' },
+      { title: 'Part I: Aspire', desc: 'Shows how ego blocks learning and growth, urging humility and apprenticeship.' },
+      { title: 'Chapter 1: The Canvas Strategy', desc: 'Advocates serving others to learn and build influence.' },
+      { title: 'Chapter 2: Restrain Yourself', desc: 'Encourages discipline, patience, and self-control instead of instant recognition.' },
+      { title: 'Chapter 3: Work, Work, Work', desc: 'Stresses the importance of effort over status or validation.' },
+      { title: 'Part II: Success', desc: 'Explains how ego grows with achievement and how to stay grounded.' },
+      { title: 'Chapter 4: Always Stay a Student', desc: 'Argues that continual learning prevents complacency.' },
+      { title: 'Chapter 5: Beware the Disease of Me', desc: 'Illustrates how success breeds arrogance and disunity.' },
+      { title: 'Chapter 6: Meditate on the Immensity', desc: 'Encourages perspective through stoic reflection on one’s small place in the universe.' },
+      { title: 'Part III: Failure', desc: 'Addresses how ego reacts to setbacks and how humility restores resilience.' },
+      { title: 'Chapter 7: Alive Time or Dead Time?', desc: 'Explores how to use adversity productively instead of letting it stagnate you.' },
+      { title: 'Chapter 8: Maintain Your Own Scorecard', desc: 'Advocates judging success by internal standards rather than external praise.' },
+      { title: 'Conclusion: Mastery Over Ego', desc: 'Summarizes the stoic mindset — humility, objectivity, and purpose over pride.' }
+    ]
+  },
+  {
+    id: 'bb-08',
+    title: 'The Stoic Path to Wealth',
+    author: 'Darius Foroux',
+    year: 2023,
+    blurb: 'Blending ancient Stoic philosophy with modern financial wisdom, Foroux teaches readers how self-control, rational thinking, and long-term focus lead to both wealth and peace of mind. He connects Stoic virtues like discipline and detachment with the practical realities of saving, investing, and thriving in a consumer-driven world.',
+    coverText: 'https://m.media-amazon.com/images/I/71aioCHCt4L._UF894,1000_QL80_.jpg',
+    chapters: [
+      { title: 'Introduction: The Philosophy of Prosperity', desc: 'Foroux opens by linking Stoic virtues to financial freedom, reframing wealth as a byproduct of wisdom and restraint.' },
+      { title: 'Chapter 1: Wealth Starts in the Mind', desc: 'Discusses how clarity and rational thought form the foundation of lasting financial success.' },
+      { title: 'Chapter 2: Control What You Can, Ignore the Rest', desc: 'Applies Epictetus’s principle to money management and market uncertainty.' },
+      { title: 'Chapter 3: Discipline Is Freedom', desc: 'Shows how budgeting, saving, and investing require Stoic discipline, not emotion.' },
+      { title: 'Chapter 4: Detachment and Decision-Making', desc: 'Explains how emotional detachment helps avoid impulsive spending and poor investments.' },
+      { title: 'Chapter 5: The Value of Simplicity', desc: 'Connects minimalism and frugality to peace of mind and true wealth.' },
+      { title: 'Chapter 6: Building Systems, Not Goals', desc: 'Encourages consistent, repeatable processes for financial stability rather than one-time efforts.' },
+      { title: 'Chapter 7: The Compound Virtue', desc: 'Uses compounding as both a financial and moral metaphor for growth through patience.' },
+      { title: 'Chapter 8: Stoicism in Business', desc: 'Shows how integrity, fairness, and logic create lasting professional success.' },
+      { title: 'Chapter 9: Freedom Through Self-Sufficiency', desc: 'Argues that true wealth is the ability to live on your terms, free from external control.' },
+      { title: 'Chapter 10: The Stoic Investor', desc: 'Outlines calm, rational investing guided by principles rather than emotions.' },
+      { title: 'Chapter 11: Gratitude and Enough', desc: 'Closes with the Stoic idea that wealth without contentment is poverty in disguise.' }
+    ]
+  },
+  {
+    id: 'bb-09',
+    title: 'Forbidden Knowledge',
+    author: 'Johnson Smith',
+    year: 2023,
+    blurb: 'This provocative title explores hidden facts, censored histories, and suppressed scientific discoveries that challenge conventional thinking. With a mix of mystery and investigation, it encourages readers to question authority, seek truth independently, and expand their awareness beyond mainstream narratives.',
+    coverText: 'https://m.media-amazon.com/images/I/712pUkEwcYL._UF1000,1000_QL80_.jpg',
+    chapters: [
+      { title: 'Prologue: The Edge of Truth', desc: 'Introduces the concept of forbidden knowledge and how power, politics, and fear determine what information is shared or buried.' },
+      { title: 'Chapter 1: The Lost Civilizations', desc: 'Explores theories and archaeological anomalies that suggest advanced prehistoric societies.' },
+      { title: 'Chapter 2: Science Beyond the Accepted', desc: 'Reviews suppressed scientific experiments and controversial breakthroughs in energy and physics.' },
+      { title: 'Chapter 3: The Hidden Hand of History', desc: 'Examines secret societies, hidden agendas, and manipulations of historical narrative.' },
+      { title: 'Chapter 4: Medicine’s Unspoken Truths', desc: 'Covers alternative treatments and medical knowledge sidelined by commercial interests.' },
+      { title: 'Chapter 5: Censorship in the Digital Age', desc: 'Discusses modern information control, algorithmic bias, and surveillance capitalism.' },
+      { title: 'Chapter 6: Spiritual Secrets and Ancient Teachings', desc: 'Explores mystical traditions and suppressed religious knowledge that challenge dogma.' },
+      { title: 'Chapter 7: The Economics of Ignorance', desc: 'Analyzes how corporate monopolies benefit from public misinformation.' },
+      { title: 'Chapter 8: Whistleblowers and Truth Seekers', desc: 'Profiles individuals who risked their lives to reveal hidden truths.' },
+      { title: 'Chapter 9: The Future of Hidden Knowledge', desc: 'Speculates on open-source movements, transparency, and the democratization of information.' },
+      { title: 'Epilogue: The Responsibility of Knowing', desc: 'Urges readers to think critically and ethically about the pursuit of truth.' }
+    ]
+  },
+  {
+    id: 'bb-10',
+    title: 'The Maidens',
+    author: 'Alex Michaelides',
+    year: 2021,
+    blurb: 'A dark, psychological thriller following Mariana Andros, a therapist drawn into a murder investigation at Cambridge University. As she investigates a secret society of female students — “The Maidens” — and their charismatic professor, the line between devotion and danger blurs. Michaelides delivers tension, Greek mythology, and psychological complexity in equal measure.',
+    coverText: 'https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1608557750l/45300567.jpg',
+    chapters: [
+      { title: 'Chapter 1: The Call from Cambridge', desc: 'Mariana Andros receives a distressing call that a student connected to her niece has been murdered at Cambridge.' },
+      { title: 'Chapter 2: Return to the Past', desc: 'Haunted by her husband’s death, Mariana reluctantly returns to the university that holds painful memories.' },
+      { title: 'Chapter 3: The Professor and the Maidens', desc: 'Introduces Edward Fosca, a charismatic classics professor adored by a secret circle of students known as The Maidens.' },
+      { title: 'Chapter 4: The Circle of Devotion', desc: 'Mariana observes the cult-like atmosphere around Fosca and suspects psychological manipulation.' },
+      { title: 'Chapter 5: Another Death', desc: 'A second murder deepens the mystery, connecting the victims through Fosca’s class on Greek tragedy.' },
+      { title: 'Chapter 6: Shadows and Clues', desc: 'Mariana pieces together cryptic references to Persephone and sacrifice in the victims’ belongings.' },
+      { title: 'Chapter 7: The Past Returns', desc: 'Mariana’s own trauma begins to blur with the case as her judgment becomes clouded by emotion.' },
+      { title: 'Chapter 8: The Secret Society', desc: 'Discovers hidden rituals and secret meetings linked to ancient mythological themes.' },
+      { title: 'Chapter 9: Doubt and Obsession', desc: 'Mariana’s fixation on Fosca isolates her from allies as she edges closer to danger.' },
+      { title: 'Chapter 10: The Revelation', desc: 'The true killer is revealed in a shocking twist that redefines Mariana’s understanding of guilt and grief.' },
+      { title: 'Epilogue: Healing and Acceptance', desc: 'Mariana reflects on her losses, finding fragile peace amid lingering uncertainty.' }
+    ]
+  },
+  {
+    id: 'bb-11',
+    title: 'Mastering the Art of Vanishing',
+    author: 'Steve Richards',
+    year: 2015,
+    blurb: 'Richards offers practical strategies for living off the grid, protecting privacy, and reducing digital footprints in a surveillance-heavy world. Covering identity concealment, travel tactics, and online anonymity, the book appeals to privacy enthusiasts, investigators, and anyone curious about regaining control of personal information.',
+    coverText: 'https://m.media-amazon.com/images/I/717A2dsR5BL._UF1000,1000_QL80_.jpg',
+    chapters: [
+      { title: 'Introduction: The Need to Disappear', desc: 'Explains the rise of surveillance and data tracking in the modern era, and why people seek privacy and autonomy.' },
+      { title: 'Chapter 1: Understanding Digital Footprints', desc: 'Details how online behavior, apps, and devices collect personal information, often without consent.' },
+      { title: 'Chapter 2: Identity Management', desc: 'Explores techniques for creating alternative identities and protecting legal records from exposure.' },
+      { title: 'Chapter 3: The Art of Disconnection', desc: 'Covers cutting ties with digital accounts, financial systems, and data brokers safely.' },
+      { title: 'Chapter 4: Physical Privacy and Travel', desc: 'Outlines strategies for moving and living undetected, including anonymous travel and untraceable housing.' },
+      { title: 'Chapter 5: Financial Invisibility', desc: 'Explains how to conduct transactions with minimal traceability while staying within legal bounds.' },
+      { title: 'Chapter 6: Online Anonymity Tools', desc: 'Describes using encryption, VPNs, Tor, and pseudonyms to mask identity online.' },
+      { title: 'Chapter 7: Counter-Surveillance', desc: 'Introduces methods to detect and avoid physical or digital tracking.' },
+      { title: 'Chapter 8: Social Engineering Awareness', desc: 'Teaches how to recognize and prevent manipulation through social or digital means.' },
+      { title: 'Chapter 9: Living the Invisible Life', desc: 'Discusses psychological and practical realities of maintaining long-term privacy.' },
+      { title: 'Epilogue: The Ethics of Disappearing', desc: 'Reflects on moral and social implications of vanishing in a connected world.' }
+    ]
+  },
+  {
+    id: 'bb-12',
+    title: 'How to Be a Stoic',
+    author: 'Massimo Pigliucci',
+    year: 2017,
+    blurb: 'Philosopher Massimo Pigliucci revisits Stoic philosophy through the teachings of Epictetus, explaining how ancient wisdom offers practical tools for resilience and virtue in modern life. Through personal reflection, humor, and historical context, he demonstrates how Stoicism helps us live ethically and serenely amid chaos.',
+    coverText: 'https://m.media-amazon.com/images/I/91x2QKIx0FL._UF1000,1000_QL80_.jpg',
+    chapters: [
+      { title: 'Introduction: Meeting Epictetus', desc: 'Pigliucci recounts discovering Stoicism and how it provided structure and calm during personal challenges.' },
+      { title: 'Chapter 1: What Would a Stoic Do?', desc: 'Introduces Stoicism as a philosophy of practical ethics, not abstract theory.' },
+      { title: 'Chapter 2: The Dichotomy of Control', desc: 'Explains the Stoic distinction between what we can and cannot control as the foundation of peace.' },
+      { title: 'Chapter 3: How to Manage Desire', desc: 'Discusses limiting desires to avoid frustration and aligning wants with virtue.' },
+      { title: 'Chapter 4: Facing Adversity', desc: 'Describes how Stoics use reason to transform suffering into moral strength.' },
+      { title: 'Chapter 5: The Nature of the Universe', desc: 'Explores Stoic cosmology and the belief that living according to nature means living rationally.' },
+      { title: 'Chapter 6: Virtue and Character', desc: 'Defines the Stoic virtues — wisdom, courage, justice, and temperance — and their daily applications.' },
+      { title: 'Chapter 7: Emotions and Reason', desc: 'Clarifies the Stoic view that emotions are judgments, not uncontrollable forces.' },
+      { title: 'Chapter 8: Community and Duty', desc: 'Connects Stoicism to social responsibility and the idea of cosmopolitan citizenship.' },
+      { title: 'Chapter 9: Modern Stoicism', desc: 'Reflects on how ancient principles apply to modern careers, relationships, and politics.' },
+      { title: 'Conclusion: Practicing the Stoic Life', desc: 'Encourages daily reflection, journaling, and mindfulness as modern Stoic exercises.' }
+    ]
+  },
+  {
+    id: 'bb-13',
+    title: 'If We Were Villains',
+    author: 'M.L. Rio',
+    year: 2017,
+    blurb: 'A literary thriller set at an elite conservatory where Shakespearean acting students are drawn into rivalry, obsession, and tragedy. Told from the perspective of a convicted student, the novel blends theater, mystery, and emotional depth in a story about art’s dangerous power to imitate life.',
+    coverText: 'https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1599222661i/34369803.jpg',
+    chapters: [
+      { title: 'Prologue: Ten Years Later', desc: 'Oliver Marks is released from prison and recounts the story that led to his conviction.' },
+      { title: 'Act I: The Ensemble', desc: 'Introduces the seven drama students and their intense dynamics within the world of classical theater.' },
+      { title: 'Act II: Rivalries and Roles', desc: 'Jealousies deepen as typecasting in Shakespeare’s plays mirrors real-life tensions.' },
+      { title: 'Act III: The Fall', desc: 'A tragic accident during rehearsals escalates into paranoia and deceit among the group.' },
+      { title: 'Act IV: The Investigation', desc: 'Police probe the death, and alliances fracture as secrets emerge.' },
+      { title: 'Act V: The Confession', desc: 'Oliver takes the blame for a crime he may not have committed, protecting someone he loves.' },
+      { title: 'Epilogue: Curtain Call', desc: 'Years later, truth and guilt blur as the surviving friends confront what really happened.' }
+    ]
+  },
+  {
+    id: 'bb-14',
+    title: 'The Secret Society System',
+    author: 'Edwin Edgerton',
+    year: 2019,
+    blurb: 'A deep dive into the myths and realities of secret organizations that have influenced politics, economics, and culture. Edgerton explores the allure of exclusivity, initiation rites, and coded communication, revealing how power often hides in plain sight. A captivating mix of sociology, psychology, and intrigue.',
+    coverText: 'https://dynamic.indigoimages.ca/v1/books/books/1330575628/1.jpg',
+    chapters: [
+      { title: 'Prologue: The Hidden Hierarchies', desc: 'Sets the stage for how secret societies shape institutions from behind the scenes.' },
+      { title: 'Chapter 1: Ancient Origins', desc: 'Traces clandestine brotherhoods from Egyptian priesthoods to Greek mystery cults.' },
+      { title: 'Chapter 2: The Medieval Orders', desc: 'Examines groups like the Knights Templar and Freemasons as prototypes for modern societies.' },
+      { title: 'Chapter 3: Power and Symbolism', desc: 'Analyzes the language of symbols, rituals, and secrecy as mechanisms of identity and control.' },
+      { title: 'Chapter 4: Revolutionary Networks', desc: 'Explores how secret societies influenced major uprisings, from the Enlightenment to independence movements.' },
+      { title: 'Chapter 5: Economics of Secrecy', desc: 'Discusses financial and corporate secrecy as a continuation of covert influence.' },
+      { title: 'Chapter 6: Modern Conspiracies', desc: 'Reviews theories and documented cases of secret collaboration in politics and espionage.' },
+      { title: 'Chapter 7: The Psychology of Secrecy', desc: 'Investigates why humans are drawn to exclusivity and hidden power.' },
+      { title: 'Chapter 8: Digital Societies', desc: 'Examines how online groups mimic secret organizations through anonymity and coded systems.' },
+      { title: 'Chapter 9: Ethics and Exposure', desc: 'Questions whether transparency threatens or protects freedom.' },
+      { title: 'Epilogue: The Eternal Allure of the Hidden', desc: 'Concludes that secrecy is inseparable from power and identity in human society.' }
+    ]
+  },
+  {
+    id: 'bb-15',
+    title: 'Brief Answers to the Big Questions',
+    author: 'Stephen Hawking',
+    year: 2018,
+    blurb: 'Hawking’s final work tackles profound questions about the universe: Is there a God? Can humanity survive on Earth? Will we ever colonize space? Written in his characteristic clarity and wit, the book summarizes a lifetime of scientific discovery while inspiring curiosity about our cosmic future.',
+    coverText: 'https://upload.wikimedia.org/wikipedia/en/6/61/BriefAnswersToTheBigQuestions-BookCover.png',
+    chapters: [
+      { title: 'Foreword: Remembering Stephen Hawking', desc: 'Introduces Hawking’s vision for making science accessible and his enduring curiosity about the universe.' },
+      { title: 'Chapter 1: Is There a God?', desc: 'Hawking argues that science can explain the universe without invoking a creator, based on quantum cosmology.' },
+      { title: 'Chapter 2: How Did It All Begin?', desc: 'Explores the origins of time and space through the Big Bang theory and quantum mechanics.' },
+      { title: 'Chapter 3: Is There Other Intelligent Life in the Universe?', desc: 'Examines the Fermi Paradox and the possibility of extraterrestrial civilizations.' },
+      { title: 'Chapter 4: Can We Predict the Future?', desc: 'Discusses determinism, chaos theory, and the limits of scientific prediction.' },
+      { title: 'Chapter 5: What Is Inside a Black Hole?', desc: 'Explains black holes, event horizons, and Hawking radiation in accessible terms.' },
+      { title: 'Chapter 6: Is Time Travel Possible?', desc: 'Analyzes the physics of time dilation and wormholes, balancing theory with humor.' },
+      { title: 'Chapter 7: Will We Survive on Earth?', desc: 'Warns of climate change, nuclear war, and artificial intelligence as existential threats.' },
+      { title: 'Chapter 8: Should We Colonize Space?', desc: 'Argues that humanity’s survival may depend on becoming a multi-planetary species.' },
+      { title: 'Chapter 9: Will Artificial Intelligence Outsmart Us?', desc: 'Discusses both the promise and danger of advanced AI systems.' },
+      { title: 'Chapter 10: How Do We Shape the Future?', desc: 'Encourages scientific curiosity, global cooperation, and optimism as keys to humanity’s future.' },
+      { title: 'Epilogue: The Final Message', desc: 'Leaves readers with a call to look up at the stars and remain inquisitive about existence.' }
+    ]
+  },
+  {
+    id: 'bb-16',
+    title: 'Good to Great',
+    author: 'Jim Collins',
+    year: 2001,
+    blurb: 'Jim Collins and his research team studied elite companies that transformed from good to truly great. They identified key principles like Level 5 leadership, the Hedgehog Concept, and the Flywheel Effect. The book blends empirical research with storytelling to explain how discipline, not luck, drives enduring excellence.',
+    coverText: 'https://m.media-amazon.com/images/I/71LhjimPd8L._UF1000,1000_QL80_.jpg',
+    chapters: [
+      { title: 'Preface: The Search for Greatness', desc: 'Collins explains his research approach — studying 28 companies over five years to identify what separates great ones from merely good.' },
+      { title: 'Chapter 1: Good Is the Enemy of Great', desc: 'Introduces the central question: why do some companies make the leap to greatness — and others don’t?' },
+      { title: 'Chapter 2: Level 5 Leadership', desc: 'Defines “Level 5 leaders” as humble yet fiercely driven individuals who prioritize the company’s success over their own ego.' },
+      { title: 'Chapter 3: First Who, Then What', desc: 'Explains that great companies start by getting the right people “on the bus” before deciding on strategy.' },
+      { title: 'Chapter 4: Confront the Brutal Facts', desc: 'Describes how facing harsh realities enables companies to make clear-eyed decisions while maintaining faith in eventual success.' },
+      { title: 'Chapter 5: The Hedgehog Concept', desc: 'Presents the three-circle model — what you’re deeply passionate about, what you can be best in the world at, and what drives your economic engine.' },
+      { title: 'Chapter 6: A Culture of Discipline', desc: 'Shows how disciplined people, thought, and action form the foundation of sustainable performance.' },
+      { title: 'Chapter 7: Technology Accelerators', desc: 'Clarifies that technology is an accelerator, not a creator, of greatness — it amplifies existing momentum.' },
+      { title: 'Chapter 8: The Flywheel and the Doom Loop', desc: 'Illustrates how consistent small wins build unstoppable momentum (the Flywheel) versus erratic, reactive decisions (the Doom Loop).' },
+      { title: 'Chapter 9: From Good to Great to Built to Last', desc: 'Connects insights from this book to Collins’s earlier work, emphasizing timeless principles of greatness.' },
+      { title: 'Epilogue: Lasting Impact', desc: 'Encourages readers to apply the lessons of discipline and leadership in all endeavors.' }
+    ]
+  },
+  {
+    id: 'bb-17',
+    title: 'Time Is Money',
+    author: 'Aiden Nolan',
+    year: 2021,
+    blurb: 'A modern productivity guide teaching how to overcome procrastination, regain focus, and use systems to achieve more in less time. Nolan combines neuroscience, psychology, and actionable strategies to turn time into a tangible asset — showing that managing minutes effectively is the ultimate form of wealth.',
+    coverText: 'https://cdn.kobo.com/book-images/4bd40513-27ef-4b22-aa63-33ee07082d8d/353/569/90/False/time-is-money-a-simple-system-to-cure-procrastination-without-willpower-become-more-productive-find-your-focus-get-more-done-in-less-time.jpg',
+    chapters: [
+      { title: 'Introduction: The Economy of Time', desc: 'Nolan introduces the idea that time, not money, is the true currency of success — and how most people squander it.' },
+      { title: 'Chapter 1: The Neuroscience of Procrastination', desc: 'Explains how the brain’s reward systems and fear responses create avoidance behaviors.' },
+      { title: 'Chapter 2: Focus as a Skill', desc: 'Shows how attention can be trained and strengthened like a muscle through deliberate practice.' },
+      { title: 'Chapter 3: The Productivity Equation', desc: 'Outlines the formula: Focus × Energy × Systems = Output.' },
+      { title: 'Chapter 4: The Myth of Motivation', desc: 'Reveals why relying on motivation is unreliable and how environment design supports consistency.' },
+      { title: 'Chapter 5: Habit Automation', desc: 'Builds on habit science to replace willpower with routines that run automatically.' },
+      { title: 'Chapter 6: The Time Bank Method', desc: 'Introduces a framework for “budgeting” time the way one budgets money.' },
+      { title: 'Chapter 7: Deep Work and Flow', desc: 'Explains the psychology of flow and how to create conditions for immersive focus.' },
+      { title: 'Chapter 8: Digital Distraction Detox', desc: 'Presents tools and strategies to reclaim attention from devices and constant notifications.' },
+      { title: 'Chapter 9: The Energy Compass', desc: 'Shows how sleep, exercise, and nutrition determine cognitive endurance.' },
+      { title: 'Chapter 10: Systems Thinking for Success', desc: 'Teaches how to create scalable systems that prevent time waste and decision fatigue.' },
+      { title: 'Conclusion: The Wealth of Time', desc: 'Encourages seeing time as a finite investment — to be spent wisely, intentionally, and meaningfully.' }
+    ]
+  },
+  {
+    id: 'bb-18',
+    title: 'Scientific Advertising',
+    author: 'Claude C. Hopkins',
+    year: 1923,
+    blurb: 'One of the earliest and most influential marketing books, Hopkins’ work explains that advertising should be tested, measured, and data-driven. His principles on split testing, copywriting, and consumer psychology remain foundational to modern digital marketing a century later. A must-read for entrepreneurs and advertisers.',
+    coverText: 'https://m.media-amazon.com/images/I/71kOvpnKHoL._UF894,1000_QL80_.jpg',
+    chapters: [
+      { title: 'Chapter 1: How Advertising Laws Are Established', desc: 'Hopkins introduces advertising as a science governed by testing and measurable results, not opinions.' },
+      { title: 'Chapter 2: Just Salesmanship', desc: 'Defines good advertising as effective salesmanship in print, focused on consumer benefit.' },
+      { title: 'Chapter 3: Offer Service', desc: 'Stresses offering value and education, not just persuasion.' },
+      { title: 'Chapter 4: Mail Order Advertising—What It Teaches', desc: 'Explains how mail-order advertising provided data that established the principles of response-driven marketing.' },
+      { title: 'Chapter 5: Headlines', desc: 'Describes the importance of headlines in capturing attention and guiding reader intent.' },
+      { title: 'Chapter 6: Psychology in Advertising', desc: 'Discusses human motivations and how advertisers can ethically appeal to them.' },
+      { title: 'Chapter 7: Being Specific', desc: 'Teaches precision and credibility in messaging — “the weight of evidence” approach.' },
+      { title: 'Chapter 8: Tell Your Full Story', desc: 'Encourages long-form copy that builds trust and overcomes objections.' },
+      { title: 'Chapter 9: Art in Advertising', desc: 'Warns against unnecessary art that distracts from the selling message.' },
+      { title: 'Chapter 10: Information vs. Inspiration', desc: 'Argues that facts and demonstrations outperform emotion-driven advertising.' },
+      { title: 'Chapter 11: Strategy and Testing', desc: 'Outlines the scientific process of continuous testing, measurement, and iteration.' },
+      { title: 'Chapter 12: The Field of Advertising', desc: 'Concludes with a vision for advertising as a discipline grounded in honesty and evidence.' }
+    ]
+  },
+  {
+    id: 'bb-19',
+    title: 'The Millionaire Master Plan',
+    author: 'Roger James Hamilton',
+    year: 2014,
+    blurb: 'Hamilton introduces a practical system that identifies your natural “wealth frequency” — the unique way you create and manage value. By aligning your personality with specific business and investment strategies, he provides a roadmap for sustainable wealth creation tailored to who you are, not who you’re told to be.',
+    coverText: 'https://m.media-amazon.com/images/I/819WjaqzOXL._UF894,1000_QL80_.jpg',
+    chapters: [
+      { title: 'Introduction: The Path to Financial Flow', desc: 'Hamilton introduces the concept of “wealth frequency” — aligning actions with your natural strengths to build wealth efficiently.' },
+      { title: 'Chapter 1: The Wealth Lighthouse', desc: 'Explains the nine levels of wealth and how to identify your current stage on the financial path.' },
+      { title: 'Chapter 2: The Genius Spectrum', desc: 'Details the four core personality energies — Dynamo, Blaze, Tempo, and Steel — and how they influence value creation.' },
+      { title: 'Chapter 3: Finding Your Flow', desc: 'Shows how to move from struggle to flow by focusing on activities that match your natural genius.' },
+      { title: 'Chapter 4: Your Wealth Frequency', desc: 'Helps readers assess their unique wealth type to understand where opportunities naturally arise.' },
+      { title: 'Chapter 5: The Levels of Wealth', desc: 'Breaks down the progressive stages — from Survival to Visionary — each requiring different strategies.' },
+      { title: 'Chapter 6: The Wealth Equation', desc: 'Presents the formula for converting ideas into assets by leveraging systems, teams, and timing.' },
+      { title: 'Chapter 7: Building Your Team and Network', desc: 'Highlights the importance of collaboration and finding complementary profiles to scale success.' },
+      { title: 'Chapter 8: From Income to Impact', desc: 'Encourages shifting focus from personal gain to creating value and contribution.' },
+      { title: 'Chapter 9: The Flow of Purpose', desc: 'Explores how aligning purpose with profit creates long-term satisfaction and stability.' },
+      { title: 'Conclusion: Designing Your Master Plan', desc: 'Guides readers to create their personalized roadmap for wealth and fulfillment.' }
+    ]
+  }
+];
+
+
+
+    // --- Utilities to create DOM elements ---
+    const bookListEl = document.getElementById('bookList');
+    const booksGridEl = document.getElementById('booksGrid');
+    const countTag = document.getElementById('countTag');
+    const searchInput = document.getElementById('search');
+    const clearBtn = document.getElementById('clear');
+
+    function createSidebarItem(b){
+      const el = document.createElement('div');
+      el.className = 'book-item';
+      el.tabIndex = 0;
+      el.setAttribute('role','listitem');
+      el.dataset.target = b.id;
+
+      // If coverText is provided, treat it as an image URL; otherwise show initials
+      const thumbHtml = b.coverText
+        ? `<img src="${escapeHtml(b.coverText)}" alt="${escapeHtml(b.title)} cover">`
+        : escapeHtml(b.coverText || b.title.slice(0,3).toUpperCase());
+
+      el.innerHTML = `
+        <div class="book-thumb">${thumbHtml}</div>
+        <div class="book-meta">
+          <h3>${escapeHtml(b.title)}</h3>
+          <p>${escapeHtml(b.author)} • ${b.year}</p>
+        </div>
+      `;
+
+      el.addEventListener('click', ()=>{ scrollToBook(b.id); });
+      el.addEventListener('keypress', (e)=>{ if(e.key==='Enter') scrollToBook(b.id); });
+
+      return el;
+    }
+
+    function createBookCard(b){
+      const el = document.createElement('article');
+      el.className = 'book-card';
+      el.id = b.id;
+
+      const chaptersHtml = (b.chapters||[]).map((c,idx)=>
+        `<div class="chapter" data-idx="${idx}">
+           <div>
+             <h4>${escapeHtml(c.title)}</h4>
+             <p>${escapeHtml(c.desc)}</p>
+           </div>
+           <div>
+             <button class="chapter-toggle" aria-expanded="false">Details ▸</button>
+           </div>
+         </div>`).join('');
+
+      // prepare cover HTML: show image when coverText present, otherwise initials
+      const coverHtml = b.coverText
+        ? `<img src="${escapeHtml(b.coverText)}" alt="${escapeHtml(b.title)} cover">`
+        : escapeHtml(b.coverText || b.title.slice(0,3).toUpperCase());
+
+      el.innerHTML = `
+        <div class="cover">${coverHtml}</div>
+        <div class="book-body">
+          <div class="book-head">
+            <div>
+              <h3>${escapeHtml(b.title)}</h3>
+              <div class="meta">${escapeHtml(b.author)} • ${b.year}</div>
+            </div>
+            <div class="tag">Book • ${b.id}</div>
+          </div>
+          <div class="desc">${escapeHtml(b.blurb)}</div>
+          <div class="chapters">${chaptersHtml}</div>
+        </div>
+      `;
+
+      // chapter toggle handlers
+      el.querySelectorAll('.chapter-toggle').forEach((btn, i)=>{
+        btn.addEventListener('click', (e)=>{
+          const ch = btn.closest('.chapter');
+          const expanded = btn.getAttribute('aria-expanded') === 'true';
+          btn.setAttribute('aria-expanded', String(!expanded));
+          btn.textContent = expanded ? 'Details ▸' : 'Hide ◂';
+          // simple expand/collapse: toggle a class to reveal more if needed
+          ch.classList.toggle('expanded', !expanded);
+        });
+      });
+
+      return el;
+    }
+
+    function populateList(data){
+      bookListEl.innerHTML = '';
+      const frag = document.createDocumentFragment();
+      data.forEach(b=>frag.appendChild(createSidebarItem(b)));
+      bookListEl.appendChild(frag);
+      countTag.textContent = data.length === 1 ? '1 book' : data.length + ' books';
+    }
+
+    function populateGrid(data){
+      booksGridEl.innerHTML = '';
+      const frag = document.createDocumentFragment();
+      data.forEach(b=>frag.appendChild(createBookCard(b)));
+      booksGridEl.appendChild(frag);
+
+      // observe animations
+      observeInView();
+    }
+
+    function scrollToBook(id){
+      const el = document.getElementById(id);
+      if(!el) return;
+      el.scrollIntoView({behavior:'smooth', block:'center'});
+      // briefly highlight
+      el.classList.add('in-view');
+      setTimeout(()=>{ el.classList.remove('in-view'); }, 1600);
+    }
+
+    // Search filter
+    function filterBooks(term){
+      term = term.trim().toLowerCase();
+      if(!term){ renderAll(); return; }
+      const filtered = books.filter(b => {
+        return b.title.toLowerCase().includes(term) || (b.author||'').toLowerCase().includes(term) || (b.blurb||'').toLowerCase().includes(term);
+      });
+      populateList(filtered);
+      populateGrid(filtered);
+    }
+
+    clearBtn.addEventListener('click', ()=>{ searchInput.value=''; renderAll(); searchInput.focus(); });
+    searchInput.addEventListener('input', (e)=> filterBooks(e.target.value));
+
+    function renderAll(){ populateList(books); populateGrid(books); }
+
+    // Intersection observer to add 'in-view' class when a card scrolls into viewport
+    let observer;
+    function observeInView(){
+      if(observer) observer.disconnect();
+      const options = {root:null, rootMargin:'-10% 0px -10% 0px', threshold:0.12};
+      observer = new IntersectionObserver((entries)=>{
+        entries.forEach(entry=>{
+          const el = entry.target;
+          if(entry.isIntersecting){ el.classList.add('in-view'); }
+          else { el.classList.remove('in-view'); }
+        });
+      }, options);
+
+      document.querySelectorAll('.book-card').forEach(c=>observer.observe(c));
+    }
+
+    // small helper: escape HTML
+    function escapeHtml(s){
+      if(!s && s !== 0) return '';
+      return String(s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[m]; });
+    }
+
+    // keyboard: arrow navigation to next/prev book in grid
+    document.addEventListener('keydown', (e)=>{
+      const active = document.activeElement;
+      if(e.key === 'j' || e.key === 'ArrowDown'){
+        e.preventDefault(); focusNext();
+      }
+      if(e.key === 'k' || e.key === 'ArrowUp'){
+        e.preventDefault(); focusPrev();
+      }
+    });
+
+    function focusNext(){
+      const list = Array.from(document.querySelectorAll('.book-item'));
+      const focusedIndex = list.findIndex(i=>i===document.activeElement);
+      if(focusedIndex === -1) return list[0] && list[0].focus();
+      const next = list[focusedIndex+1] || list[0];
+      next.focus();
+    }
+    function focusPrev(){
+      const list = Array.from(document.querySelectorAll('.book-item'));
+      const focusedIndex = list.findIndex(i=>i===document.activeElement);
+      if(focusedIndex === -1) return list[0] && list[0].focus();
+      const prev = list[focusedIndex-1] || list[list.length-1];
+      prev.focus();
+    }
+
+    // initialize
+    renderAll();
+
+    // Expose addBook function for quick testing in console
+    window.BookBrawl = {
+      addBook(book){ books.push(book); renderAll(); }
+    };
+    
+const toggleChaptersBtn = document.getElementById('toggleChapters');
+let chaptersHidden = false;
+
+toggleChaptersBtn.addEventListener('click', () => {
+  chaptersHidden = !chaptersHidden;
+
+  document.querySelectorAll('.chapters').forEach(div => {
+    div.style.display = chaptersHidden ? 'none' : '';
+  });
+
+  toggleChaptersBtn.textContent = chaptersHidden
+    ? 'Show All Chapter Lists'
+    : 'Hide All Chapter Lists';
+});
+
+
+  </script>
+</body>
+</html>
